@@ -11,7 +11,6 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,36 +18,12 @@ jobs:
           fetch-depth: 0
 
       - name: Run guideline review
-        uses: anthropics/claude-code-action@v1
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: |
-            You are reviewing pull request #${{ github.event.pull_request.number }} in repository ${{ github.repository }}.
-
-            Your ONLY job is to verify the changes in this PR against the project's
-            coding guidelines defined in GUIDELINES.md at the repository root.
-
-            Steps:
-            1. Read GUIDELINES.md carefully.
-            2. Get the PR diff with: git diff origin/${{ github.event.pull_request.base.ref }}...HEAD
-            3. For each changed file, check the added/modified lines against every rule in GUIDELINES.md.
-            4. For each violation found, post an inline comment on the exact file and line using
-               the mcp__github_inline_comment__create_inline_comment tool. Each comment must:
-               - Quote the guideline being violated (section number and rule).
-               - Explain briefly why the code violates it.
-               - Suggest a concrete fix.
-            5. After all inline comments, post ONE summary comment on the PR using
-               `gh pr comment` with:
-               - A short verdict: "✅ No guideline violations" or "⚠️ N guideline violations found".
-               - A table listing each violation: file, line, guideline section.
-
-            Rules:
-            - Only report violations of GUIDELINES.md. Do NOT report generic code review
-              opinions, style preferences, or bugs unrelated to the guidelines.
-            - Only review lines changed in this PR, not pre-existing code.
-            - If there are no violations, post only the summary comment saying the PR is clean.
-          claude_args: |
-            --model claude-opus-5
-            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(gh pr comment:*),Bash(gh pr view:*),mcp__github_inline_comment__create_inline_comment"
+        run: node scripts/ai-review.mjs
         env:
-          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # OPENAI_MODEL: gpt-4o  # uncomment to override the default model
