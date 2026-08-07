@@ -1,0 +1,16 @@
+{
+  "name": "review-ai",
+  "version": "1.0.0",
+  "description": "Basic Node.js API with automated AI code review on pull requests",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
