@@ -80,7 +80,8 @@ Rules:
 - Report ONLY violations of the guidelines document provided. No generic code review opinions, no style preferences beyond the guidelines, no unrelated bug hunting.
 - Review ONLY lines added or modified in the diff (lines starting with "+"). Ignore pre-existing code and removed lines.
 - For each violation, compute "line" as the line number in the NEW version of the file, using the @@ hunk headers (e.g. "@@ -a,b +c,d @@" means the section after it starts at line c in the new file; count only context and "+" lines from there).
-- If there are no violations, return an empty violations array.`;
+- If there are no violations, return an empty violations array.
+- Write "guideline", "explanation" and "suggestion" in Brazilian Portuguese (pt-BR). Keep code identifiers, file paths and technical terms as-is.`;
 
 const userPrompt = `## Coding guidelines (GUIDELINES.md)
 
@@ -144,7 +145,7 @@ for (const v of violations) {
     path: v.file,
     line: v.line,
     side: 'RIGHT',
-    body: `**Guideline violation: ${v.guideline}**\n\n${v.explanation}\n\n**Suggestion:** ${v.suggestion}`,
+    body: `**Violação de diretriz: ${v.guideline}**\n\n${v.explanation}\n\n**Sugestão:** ${v.suggestion}`,
   });
   if (!comment.ok) {
     console.warn(`Inline comment failed for ${v.file}:${v.line} (${comment.status})`);
@@ -154,25 +155,25 @@ for (const v of violations) {
 
 let summary;
 if (violations.length === 0) {
-  summary = '✅ **AI guideline review:** no guideline violations found in this PR.';
+  summary = '✅ **Revisão de diretrizes (IA):** nenhuma violação de diretriz encontrada neste PR.';
 } else {
   const rows = violations
     .map((v) => `| \`${v.file}\` | ${v.line} | ${v.guideline} |`)
     .join('\n');
   summary = [
-    `⚠️ **AI guideline review:** ${violations.length} guideline violation(s) found.`,
+    `⚠️ **Revisão de diretrizes (IA):** ${violations.length} violação(ões) de diretriz encontrada(s).`,
     '',
-    '| File | Line | Guideline |',
-    '|------|------|-----------|',
+    '| Arquivo | Linha | Diretriz |',
+    '|---------|-------|----------|',
     rows,
   ].join('\n');
   if (failedInline.length > 0) {
-    summary += `\n\n<details><summary>${failedInline.length} finding(s) could not be attached inline</summary>\n\n${failedInline
-      .map((v) => `- \`${v.file}:${v.line}\` — **${v.guideline}**: ${v.explanation} _Suggestion:_ ${v.suggestion}`)
+    summary += `\n\n<details><summary>${failedInline.length} apontamento(s) não puderam ser anexados como comentário inline</summary>\n\n${failedInline
+      .map((v) => `- \`${v.file}:${v.line}\` — **${v.guideline}**: ${v.explanation} _Sugestão:_ ${v.suggestion}`)
       .join('\n')}\n\n</details>`;
   }
   if (truncated) {
-    summary += '\n\n> Note: the diff was truncated for review because it exceeded the size limit.';
+    summary += '\n\n> Observação: o diff foi truncado na revisão por exceder o limite de tamanho.';
   }
 }
 
